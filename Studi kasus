@@ -1,0 +1,111 @@
+import networkx as nx
+import matplotlib.pyplot as plt
+
+G = nx.Graph()
+
+# Menambahkan edge dengan bobot
+G.add_edge("Rumah", "kampus", weight=1)
+G.add_edge("kampus", "fotocopy", weight=3)
+G.add_edge("fotocopy", "Rumah", weight=2)
+
+# Menentukan posisi simpul
+pos = nx.spring_layout(G, seed=42)
+
+# =================================
+# GAMBAR 1: GRAF TIDAK BERBOBOT
+# =================================
+
+nx.draw(
+    G,
+    pos,
+    with_labels=True,
+    node_color="lightgreen",
+    node_size=1000,
+    font_size=12
+)
+
+plt.title("Graf Tidak Berbobot")
+plt.axis("off")
+plt.show()
+
+
+# =================================
+# GAMBAR 2: GRAF BERBOBOT
+# =================================
+
+nx.draw(
+    G,
+    pos,
+    with_labels=True,
+    node_color="lightyellow",
+    node_size=1000,
+    font_size=12
+)
+
+# Mengambil bobot edge
+labels = nx.get_edge_attributes(G, "weight")
+
+# Menampilkan bobot edge
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels,
+    font_color="darkred"
+)
+
+plt.title("Graf Berbobot")
+plt.axis("off")
+plt.show()
+
+
+# =================================
+# MENCARI JALUR PERJALANAN
+# =================================
+
+jalur = ["Rumah", "kampus", "fotocopy", "Rumah"]
+
+total = 1 + 3 + 2
+
+print("Jalur Perjalanan:", jalur)
+print("Total Bobot:", total)
+
+
+# =================================
+# GAMBAR 3: SHORTEST PATH
+# =================================
+
+path_edges = list(zip(jalur[:-1], jalur[1:]))
+
+# Memberikan warna berbeda pada edge
+edge_colors = [
+    "red" if (u, v) in path_edges or (v, u) in path_edges
+    else "lightyellow"
+    for u, v in G.edges()
+]
+
+# Mengatur ketebalan edge
+edge_widths = [
+    4 if (u, v) in path_edges or (v, u) in path_edges
+    else 1.5
+    for u, v in G.edges()
+]
+
+nx.draw(
+    G,
+    pos,
+    edge_color=edge_colors,
+    width=edge_widths,
+    with_labels=True,
+    node_color="lightgreen",
+    node_size=1000
+)
+
+nx.draw_networkx_edge_labels(
+    G,
+    pos,
+    edge_labels=labels
+)
+
+plt.title("Perjalanan Rumah - Kampus - Fotocopy - Rumah")
+plt.axis("off")
+plt.show()
